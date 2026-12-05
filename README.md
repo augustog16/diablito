@@ -22,19 +22,21 @@ index.html              <- todo el juego (HTML + CSS + JS, sin librerías)
 manifest.webmanifest    <- permite instalarlo en el celular como app
 sw.js                   <- funciona sin internet después de la primera visita
 icons/                  <- íconos 192, 512 y apple-touch-icon
-img/                    <- (opcional) tus propios diablitos, ver abajo
+img/                    <- los 4 diablitos (PNG)
 ```
 
-## Usar tus propios dibujos de diablito
+## Imágenes del diablito
 
-Por defecto el diablito está dibujado por código. Para usar las imágenes propias, subí a la carpeta `img/` estos archivos PNG (fondo transparente, cuadrados o verticales):
+Usa los mismos 4 dibujos de la app de iOS (copiados de sus assets), en la carpeta `img/`:
 
-- `diablo-idle.png`: esperando la pregunta
-- `diablo-si.png`: responde SÍ
-- `diablo-no.png`: responde NO
-- `diablo-otra.png`: cuando el usuario dice "no me gustó la respuesta"
+| Archivo | Original en la app | Cuándo se ve |
+|---|---|---|
+| `diablo-idle.png` | `diablito_quieto` | esperando la pregunta |
+| `diablo-otra.png` | `diablito_pensando` | mientras consulta y al decir "no me gustó" |
+| `diablo-si.png` | `diablito_si` | respuesta SÍ |
+| `diablo-no.png` | `diablito_no` | respuesta NO |
 
-El juego usa cada imagen si existe y, si falta alguna, dibuja la suya por código.
+Si falta alguna imagen, el juego dibuja un diablito por código para ese estado. El ícono de la web (`icons/`) es el mismo de la app.
 
 ## Donaciones
 

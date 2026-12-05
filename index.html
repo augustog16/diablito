@@ -243,6 +243,7 @@ function consult(second){
   busy=true; phase='thinking';
   ans.className=''; ans.textContent=''; hint.textContent='';
   say(second ? 'Dejame consultarlo otra vez...' : 'Mmm... consultando a las estrellas...');
+  if(IMG.otra) setDevil('otra');
   devilEl.classList.add('shake'); beep([180,150,120],.2); buzz([40,60,40]);
   setTimeout(function(){
     devilEl.classList.remove('shake');
