@@ -1,49 +1,65 @@
-# AskTheDevil (web v2)
+# AskTheDevil (web)
 
-Versión web del proyecto AskTheDevil: un diablito al que le preguntás algo, lo tocás y responde **SÍ** o **NO**. Es independiente de la app de iOS original (hecha en Xcode), que no se toca.
+Versión web de la app **AskTheDevil**, hecha para verse igual y comportarse igual que la de iOS (proyecto de Xcode `askthedevil`, que no se toca desde acá). Funciona en el navegador del iPhone y de Android, y se puede instalar en la pantalla de inicio.
 
-## Qué hace
+Piensa en lo que quieres preguntarte, toca la pantalla, y el diablito responde **SÍ** o **NO**. Debajo muestra el cielo del momento (fase de la luna y signo del Sol) y una frase curiosa o una cita.
 
-1. Se abren unas cortinas de teatro.
-2. Aparece el diablito: "Preguntame lo que quieras... y tocame".
-3. Al tocarlo se sacude, "consulta a las estrellas" y responde SÍ o NO con su cara y una frase.
-4. Si lo tocás de nuevo aparece la pantalla intermedia: **"¿Es otra decisión o no te gustó la anterior?"**
-   - *Es otra decisión*: vuelve al inicio para otra pregunta.
-   - *No me gustó la respuesta*: el diablito lo consulta otra vez.
+Publicada con GitHub Pages: `https://augustog16.github.io/diablito/`
+
+## Cómo funciona (igual que la app)
+
+1. Pantalla de carga: fondo oscuro con el diablito pensando.
+2. El diablito aparece quieto con «Piensa en lo que quieres preguntarte. Y toca la pantalla.».
+3. Primer toque: imagen «pensando», temblor de 0,8 s y vibración (solo en celulares que la permiten). A los 0,9 s muestra **SÍ** o **NO** con su imagen, «Hoy el cielo dice: …» y una frase (dato curioso, o 3 de cada 10 veces una cita; nunca repite la anterior).
+4. Segundo toque: pantalla intermedia «¿Es otra decisión o no te gustó la anterior?». Los dos botones lanzan una respuesta nueva.
+5. Si la página pasa a segundo plano, todo vuelve al inicio y se descarta cualquier respuesta pendiente.
 
 ## Cómo decide
 
-Mezcla el **Sol (signo/constelación del día)** y la **fase de la Luna** con la fecha, un contador de toques y un número aleatorio del dispositivo. De ese conjunto sale un 50/50. El cielo del día se muestra abajo (por ejemplo, "Sagitario · Luna menguante").
+Es el mismo algoritmo de `Cielo.swift`, traducido a JavaScript: el signo del Sol por fecha fija, la fase de la luna por el período sinódico medio, y una semilla que mezcla con **SplitMix64** el segundo exacto, la edad lunar y el signo. La respuesta es un bit del resultado. El cielo es una capa narrativa: en la práctica es una moneda al aire. Es entretenimiento, no adivinación.
+
+Se verificó contra una implementación independiente de `Cielo.swift` (45 instantes, incluidos los cambios de signo) y contra el vector de referencia de SplitMix64.
 
 ## Archivos
 
 ```
-index.html              <- todo el juego (HTML + CSS + JS, sin librerías)
-manifest.webmanifest    <- permite instalarlo en el celular como app
+index.html              <- la pantalla y toda la lógica (sin librerías)
+datos.js                <- frases y citas ya armadas (generado, no editar a mano)
+datos/frases.txt        <- datos curiosos verdaderos (129), una por línea
+datos/citas.txt         <- citas célebres, una por línea
+build.js                <- arma datos.js desde datos/*.txt
+img/                    <- los 4 diablitos de la app + la imagen de carga
+icons/                  <- ícono de la app (192, 512 y apple-touch-icon)
+manifest.webmanifest    <- para instalarlo como app
 sw.js                   <- funciona sin internet después de la primera visita
-icons/                  <- íconos 192, 512 y apple-touch-icon
-img/                    <- los 4 diablitos (PNG)
 ```
 
-## Imágenes del diablito
+Las imágenes son las mismas de la app: `diablito_quieto`, `diablito_pensando`, `diablito_si`, `diablito_no` y `LaunchDiablito` (como `lanzamiento.png`).
 
-Usa los mismos 4 dibujos de la app de iOS (copiados de sus assets), en la carpeta `img/`:
+## Agregar o cambiar frases y citas
 
-| Archivo | Original en la app | Cuándo se ve |
-|---|---|---|
-| `diablo-idle.png` | `diablito_quieto` | esperando la pregunta |
-| `diablo-otra.png` | `diablito_pensando` | mientras consulta y al decir "no me gustó" |
-| `diablo-si.png` | `diablito_si` | respuesta SÍ |
-| `diablo-no.png` | `diablito_no` | respuesta NO |
+Se editan `datos/frases.txt` o `datos/citas.txt` (una por línea; las líneas con `#` se ignoran) y se corre:
 
-Si falta alguna imagen, el juego dibuja un diablito por código para ese estado. El ícono de la web (`icons/`) es el mismo de la app.
+```
+node build.js
+```
 
-## Donaciones
+Eso regenera `datos.js`. Hay que hacerlo cada vez que se edite un `.txt`.
 
-En `index.html`, buscá `DONATION_URL` y pegá el link (Cafecito, Ko-fi, etc.). Mientras esté vacío no se muestra nada.
+## Diferencias con la app de iOS
 
-## Correrlo
+- **Citas de Chespirito:** el bloque 2 de `citas.txt` está comentado en la web (la app lo tiene activo). Es la decisión pendiente de `documentacion/05-privacidad-y-legal.md`: son personajes con derechos vigentes y esta página es pública. Para activarlo, sacar el `# ` del comienzo de esas 6 líneas y correr `node build.js`.
+- **Vibración:** en Android funciona; Safari en iPhone no permite vibrar desde una página web.
+- **Segundo plano:** la web se reinicia al cambiar de pestaña o de app, como la app de iOS al pasar a segundo plano.
 
-- Local: abrir `index.html` en el navegador.
-- Publicado: GitHub Pages (Settings → Pages → Deploy from a branch → `main` / root).
-- En el iPhone: abrir el link en Safari → Compartir → Añadir a pantalla de inicio.
+## Verlo en el celular
+
+- **iPhone:** abrir el link en Safari → Compartir → Añadir a pantalla de inicio.
+- **Android:** abrir el link en Chrome → menú ⋮ → Instalar app (o Añadir a pantalla de inicio).
+- **Computadora:** abrir `index.html` en el navegador.
+
+## Pendiente heredado de la app
+
+- Revisar de dónde sale cada dato curioso antes de difundir la web (ver `documentacion/08-frases-y-citas.md` en el proyecto de iOS).
+- Elegir licencia para el código y las imágenes.
+- Las donaciones van en un sitio aparte (ver `CLAUDE.md` del proyecto de iOS); esta página no lleva enlaces de pago.

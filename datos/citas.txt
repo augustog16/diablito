@@ -1,0 +1,33 @@
+# Citas célebres de AskTheDevil (versión 1.0).
+# Una cita por línea, con el autor al final. Las líneas que empiezan con # se ignoran.
+# En la app salen aproximadamente 3 de cada 10 veces (el resto son frases curiosas).
+# Si se edita este archivo hay que volver a arrastrarlo al Data Set «citas» de Assets.xcassets.
+
+# --- Bloque 1: autores y refranes de dominio público ---
+«Pienso, luego existo.» — René Descartes
+«Ser o no ser, esa es la cuestión.» — William Shakespeare, Hamlet
+«Conócete a ti mismo.» — Inscripción del templo de Apolo, en Delfos
+«Solo sé que no sé nada.» — Atribuida a Sócrates
+«Una vida sin examen no vale la pena ser vivida.» — Sócrates, según Platón
+«Todo fluye.» — Atribuida a Heráclito
+«Llegué, vi, vencí.» — Julio César
+«Cada uno es hijo de sus obras.» — Miguel de Cervantes, Don Quijote
+«La verdad adelgaza y no quiebra, y siempre anda sobre la mentira como el aceite sobre el agua.» — Miguel de Cervantes, Don Quijote
+«Quien tiene un porqué para vivir puede soportar casi cualquier cómo.» — Friedrich Nietzsche
+«Mejor reinar en el Infierno que servir en el Cielo.» — John Milton, El paraíso perdido
+«Puedo resistirlo todo, menos la tentación.» — Oscar Wilde, El abanico de Lady Windermere
+«La única manera de librarse de una tentación es caer en ella.» — Oscar Wilde, El retrato de Dorian Gray
+«El diablo sabe más por viejo que por diablo.» — Refrán popular
+«El infierno está empedrado de buenas intenciones.» — Refrán popular
+
+# --- Bloque 2: frases de programas con derechos vigentes (Chespirito) ---
+# [Web] Desactivado en la versión web hasta decidir si se publica (ver README). Para activarlo, sacar el "# " del comienzo de cada cita.
+# ATENCIÓN: son frases muy cortas y se citan con su fuente, pero los personajes y programas
+# tienen titulares de derechos activos. Para quitarlas basta con borrar este bloque o
+# agregar # al comienzo de cada línea. Ver documentacion/05-privacidad-y-legal.md.
+# «Fue sin querer queriendo.» — El Chavo del 8
+# «Es que no me tienen paciencia.» — El Chavo del 8
+# «Se aprovechan de mi nobleza.» — El Chapulín Colorado
+# «No contaban con mi astucia.» — El Chapulín Colorado
+# «Síganme los buenos.» — El Chapulín Colorado
+# «Lo sospeché desde un principio.» — El Chapulín Colorado

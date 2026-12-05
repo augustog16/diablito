@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>AskTheDevil</title>
-<meta name="theme-color" content="#120406">
-<meta name="description" content="Preguntale al diablito. Él decide: sí o no.">
+<meta name="theme-color" content="#0d051f">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Piensa en lo que quieres preguntarte. Y toca la pantalla.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -14,289 +15,217 @@
 <meta name="apple-mobile-web-app-title" content="AskTheDevil">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--gold:#f5c542;--cream:#f1d9c0}
+:root{color-scheme:dark;--serif:ui-serif,"New York","Iowan Old Style",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;height:100%;background:#0b0204;color:#fff;font-family:Georgia,"Times New Roman",serif;overflow:hidden;touch-action:manipulation}
-#app{position:fixed;inset:0;height:100dvh;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 40%,#3b0d12 0%,#1a0508 55%,#0b0204 100%)}
-.spot{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 62% 46% at 50% 44%,rgba(255,214,150,.20),transparent 72%)}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d051f;color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;touch-action:manipulation}
 
-/* escenario */
-#stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:calc(70px + env(safe-area-inset-top)) 20px calc(70px + env(safe-area-inset-bottom));gap:10px}
-#wrap{width:min(66vw,290px);aspect-ratio:200/220;transform:scale(0);transition:transform .7s cubic-bezier(.2,1.5,.4,1)}
-.show #wrap{transform:scale(1)}
-#devil{width:100%;height:100%;cursor:pointer;outline:none;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}
-#devil svg,#devil img{width:100%;height:100%;display:block;pointer-events:none}
-.show #devil{animation:bob 3.2s ease-in-out infinite}
-#devil.shake{animation:shake .9s linear}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
-@keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}10%{transform:translate(-8px,2px) rotate(-5deg)}
-  20%{transform:translate(8px,-2px) rotate(5deg)}30%{transform:translate(-9px,3px) rotate(-6deg)}
-  40%{transform:translate(9px,-3px) rotate(6deg)}50%{transform:translate(-7px,2px) rotate(-4deg)}
-  60%{transform:translate(7px,-2px) rotate(4deg)}70%{transform:translate(-5px,1px) rotate(-3deg)}
-  80%{transform:translate(5px,-1px) rotate(3deg)}90%{transform:translate(-2px,0) rotate(-1deg)}}
-#answer{height:1.05em;font-size:clamp(54px,17vw,92px);font-weight:900;letter-spacing:.05em;line-height:1;
-  opacity:0;transform:scale(.7);transition:opacity .35s,transform .45s cubic-bezier(.2,1.6,.4,1)}
-#answer.on{opacity:1;transform:scale(1)}
-#answer.si{color:#8dff9a;text-shadow:0 0 26px #1f9d3a,0 2px 0 #0b3d15}
-#answer.no{color:#ff6a5c;text-shadow:0 0 26px #b3150c,0 2px 0 #4a0905}
-#msg{min-height:3.4em;max-width:32ch;text-align:center;font-size:18px;line-height:1.35;color:var(--cream);
-  text-shadow:0 1px 4px #000}
-#hint{font-size:13px;color:#b99a86;opacity:.85;text-align:center;min-height:1.2em}
+/* Fondo: degradado de arriba (0.05, 0.02, 0.12) a abajo (0.25, 0.03, 0.08) */
+#app{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background:linear-gradient(180deg,#0d051f 0%,#400814 100%)}
 
-/* cortinas */
-.curtain{position:absolute;top:0;bottom:0;width:52%;z-index:20;
-  background:repeating-linear-gradient(90deg,#7d0d17 0 20px,#a3141f 20px 42px,#620912 42px 62px);
-  box-shadow:inset 0 0 60px rgba(0,0,0,.55);transition:transform 1.9s cubic-bezier(.72,0,.18,1)}
-.curtain.l{left:0;border-right:3px solid #3d050b}
-.curtain.r{right:0;border-left:3px solid #3d050b}
-.open .curtain.l{transform:translateX(-104%)}
-.open .curtain.r{transform:translateX(104%)}
-.closing .curtain{transition-duration:1s}
-#valance{position:absolute;top:0;left:0;right:0;z-index:22;height:calc(54px + env(safe-area-inset-top));
-  padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(#5a0710,#8e0f1a);border-bottom:4px solid var(--gold);
-  box-shadow:0 6px 18px rgba(0,0,0,.6)}
-#valance span{font-size:20px;font-weight:700;letter-spacing:.32em;color:var(--gold);text-transform:uppercase}
+#diablo{width:280px;max-width:80vw;aspect-ratio:1/1;padding:0;margin:0;border:0;background:none;cursor:pointer;
+  outline:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+#diablo:disabled{cursor:default}
+#temblor{width:100%;height:100%}
+#temblor img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 
-/* pie */
-#foot{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
-  display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;color:#c9a893;
-  background:linear-gradient(transparent,rgba(0,0,0,.55))}
-#foot a{color:var(--gold);text-decoration:none;border-bottom:1px dotted var(--gold)}
-#snd{position:absolute;right:12px;top:calc(64px + env(safe-area-inset-top));z-index:6;width:38px;height:38px;border-radius:50%;
-  border:1px solid #6b2a2f;background:rgba(0,0,0,.35);color:#fff;font-size:17px;cursor:pointer}
+#texto{margin:0;padding:0 16px;max-width:100%;text-align:center;font-family:var(--serif);font-weight:800;
+  white-space:pre-line;line-height:1.15;min-height:1.15em}
+#cielo{padding:0 16px;min-height:36px;font-size:13px;line-height:1.35;color:rgba(255,255,255,.7);text-align:center;
+  white-space:pre-line;opacity:0;transition:opacity .3s ease-in-out}
+#frase{padding:0 32px;min-height:80px;max-width:520px;font-size:16px;font-style:italic;line-height:1.35;
+  color:rgba(255,255,255,.85);text-align:center;opacity:0;transition:opacity .3s ease-in-out}
+#cielo.on,#frase.on{opacity:1}
 
-/* pantalla intermedia */
-#ask{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:24px;
-  background:rgba(5,0,2,.84);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-#ask.on{display:flex}
-.card{width:min(100%,360px);text-align:center;padding:26px 22px;border-radius:18px;
-  background:linear-gradient(#2a070c,#1a0508);border:2px solid #6b1d25;box-shadow:0 20px 50px rgba(0,0,0,.7)}
-.card h2{margin:0 0 18px;font-size:22px;line-height:1.3;color:var(--cream)}
-.card button{display:block;width:100%;margin-top:12px;padding:15px;font:inherit;font-size:18px;font-weight:700;
-  border-radius:12px;border:2px solid var(--gold);cursor:pointer}
-#b-otra{background:var(--gold);color:#2a0a0e}
-#b-nogusto{background:transparent;color:var(--gold)}
-#b-cerrar{background:transparent;border:none!important;color:#a88b79;font-weight:400!important;font-size:14px!important;margin-top:6px!important}
+/* Pantalla intermedia */
+#otra{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.65);opacity:0;pointer-events:none;transition:opacity .3s ease-in-out}
+#otra.on{opacity:1;pointer-events:auto}
+.tarjeta{width:100%;max-width:400px;margin:0 28px;padding:28px;display:flex;flex-direction:column;gap:22px;
+  border-radius:24px;background:#330814;border:2px solid #f2c74d}
+.tarjeta h2{margin:0;font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.2;text-align:center;color:#fff}
+.tarjeta button{width:100%;padding:14px 0;border:0;border-radius:999px;background:#d91a1a;color:#fff;
+  font:600 17px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer}
+
+/* Pantalla de carga: fondo (0.15, 0.025, 0.10) y diablito pensando */
+#carga{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#260619;
+  transition:opacity .35s ease-out}
+#carga.fuera{opacity:0;pointer-events:none}
+#carga img{width:min(280px,70vw);height:auto}
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="spot"></div>
-  <div id="valance"><span>Ask the Devil</span></div>
-  <button id="snd" aria-label="Sonido" title="Sonido">🔊</button>
+  <button id="diablo" aria-label="Diablito" title="Toca para recibir una respuesta"><div id="temblor"><img id="img" alt="" draggable="false"></div></button>
+  <p id="texto"></p>
+  <div id="cielo"></div>
+  <div id="frase"></div>
+</div>
 
-  <div id="stage">
-    <div id="wrap"><div id="devil" role="button" tabindex="0" aria-label="Tocar al diablito"></div></div>
-    <div id="answer" aria-live="polite"></div>
-    <div id="msg"></div>
-    <div id="hint"></div>
-  </div>
-
-  <div class="curtain l"></div>
-  <div class="curtain r"></div>
-
-  <div id="foot"><span id="sky"></span><a id="donate" href="#" target="_blank" rel="noopener" hidden>☕ Invitame un café</a></div>
-
-  <div id="ask" role="dialog" aria-modal="true">
-    <div class="card">
-      <h2>¿Es otra decisión o no te gustó la anterior?</h2>
-      <button id="b-otra">Es otra decisión</button>
-      <button id="b-nogusto">No me gustó la respuesta</button>
-      <button id="b-cerrar">Volver</button>
-    </div>
+<div id="otra" role="dialog" aria-modal="true">
+  <div class="tarjeta">
+    <h2>¿Es otra decisión o no te gustó la anterior?</h2>
+    <button id="b-otra">Es otra decisión</button>
+    <button id="b-nogusto">No me gustó la anterior</button>
   </div>
 </div>
 
+<div id="carga"><img src="img/lanzamiento.png" alt=""></div>
+
+<script src="datos.js"></script>
 <script>
 (function(){
 'use strict';
 
-// Si querés un link de donaciones (Cafecito, Ko-fi, etc.) pegalo acá. Vacío = no se muestra.
-var DONATION_URL = '';
+/* ================= Cielo (igual que Cielo.swift) ================= */
+var M64 = (1n << 64n) - 1n;
+function mezclar(x){                       // SplitMix64
+  var z = (x + 0x9E3779B97F4A7C15n) & M64;
+  z = ((z ^ (z >> 30n)) * 0xBF58476D1CE4E5B9n) & M64;
+  z = ((z ^ (z >> 27n)) * 0x94D049BB133111EBn) & M64;
+  return (z ^ (z >> 31n)) & M64;
+}
+var SIGNOS = ['Acuario','Piscis','Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio'];
+var CORTES = [20,19,21,20,21,21,23,23,23,23,22,22];
+var NOMBRES = ['Luna nueva','Luna creciente','Cuarto creciente','Gibosa creciente','Luna llena','Gibosa menguante','Cuarto menguante','Luna menguante'];
+var EMOJIS = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
 
-var $ = function(id){return document.getElementById(id);};
-var app=$('app'), devilEl=$('devil'), msg=$('msg'), ans=$('answer'), hint=$('hint'),
-    skyEl=$('sky'), askEl=$('ask'), sndBtn=$('snd');
+function cieloAhora(ms){
+  var f = new Date(ms);                    // mes y día en la zona horaria del dispositivo
+  var mes = f.getMonth(), dia = f.getDate();
+  var indiceSigno = dia >= CORTES[mes] ? mes : (mes + 11) % 12;
 
-/* ---------- Diablito: imágenes propias si existen, si no dibujo por código ---------- */
-var STATES=['idle','si','no','otra'];
-var IMG={};
-var current='idle';
-STATES.forEach(function(s){
-  var im=new Image();
-  im.onload=function(){IMG[s]=true; if(current===s) setDevil(s);};
-  im.src='img/diablo-'+s+'.png';
-});
+  var sinodico = 29.530588853;
+  var seg = ms / 1000;                     // timeIntervalSince1970
+  var dias = (seg - 947182440) / 86400;    // luna nueva de referencia: 6 ene 2000
+  var edad = dias % sinodico;
+  if (edad < 0) edad += sinodico;
+  var fase = Math.floor((edad / sinodico) * 8 + 0.5) % 8;
 
-function draw(s){
-  var horns='<path d="M50 80C32 52 38 28 60 12C56 36 66 54 80 64Z" fill="#ecd7ac" stroke="#2b0a0d" stroke-width="3" stroke-linejoin="round"/>'+
-            '<path d="M150 80C168 52 162 28 140 12C144 36 134 54 120 64Z" fill="#ecd7ac" stroke="#2b0a0d" stroke-width="3" stroke-linejoin="round"/>';
-  var ears='<path d="M31 118L6 92L39 99Z" fill="#c4231d" stroke="#7a0e12" stroke-width="4" stroke-linejoin="round"/>'+
-           '<path d="M169 118L194 92L161 99Z" fill="#c4231d" stroke="#7a0e12" stroke-width="4" stroke-linejoin="round"/>';
-  var head='<ellipse cx="100" cy="128" rx="72" ry="68" fill="#e0312b" stroke="#7a0e12" stroke-width="4"/>'+
-           '<ellipse cx="78" cy="94" rx="26" ry="11" fill="#fff" opacity=".13"/>';
-  var goatee='<path d="M88 188L100 214L112 188Z" fill="#2b0a0d"/>';
-  var ink='#1a0507', eyes='', brows='', mouth='';
-  var eyeW=function(cx){return '<ellipse cx="'+cx+'" cy="120" rx="15" ry="18" fill="#fff" stroke="'+ink+'" stroke-width="3"/>';};
-  var pupil=function(cx,cy,r){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+ink+'"/>';};
-  var line=function(d,w){return '<path d="'+d+'" fill="none" stroke="'+ink+'" stroke-width="'+(w||6)+'" stroke-linecap="round" stroke-linejoin="round"/>';};
-  var fang=function(d){return '<path d="'+d+'" fill="#fff" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round"/>';};
+  var s = mezclar(BigInt(Math.floor(seg)));
+  s = mezclar(s ^ BigInt(Math.floor(edad * 1000)));
+  s = mezclar(s ^ BigInt(indiceSigno));
 
-  if(s==='si'){
-    eyes=line('M56 124Q72 100 88 124')+line('M112 124Q128 100 144 124');
-    brows=line('M54 90Q72 76 90 88',6)+line('M110 88Q128 76 146 90',6);
-    mouth='<path d="M60 150Q100 206 140 150Z" fill="#2b0508" stroke="'+ink+'" stroke-width="4" stroke-linejoin="round"/>'+
-          '<path d="M72 154Q100 165 128 154L124 163Q100 173 76 163Z" fill="#fff"/>'+
-          '<path d="M84 184Q100 168 116 184Q100 198 84 184Z" fill="#ff6b7a"/>';
-  }else if(s==='no'){
-    eyes=eyeW(72)+eyeW(128)+pupil(74,124,5.5)+pupil(126,124,5.5);
-    brows=line('M50 88L92 108',8)+line('M150 88L108 108',8);
-    mouth=line('M70 178Q100 146 130 178',6)+fang('M84 167L90 180L97 165Z')+fang('M116 167L110 180L103 165Z');
-  }else if(s==='otra'){
-    eyes=eyeW(72)+pupil(78,120,6.5)+line('M112 124Q128 106 144 124');
-    brows=line('M54 96Q72 84 90 96',6)+line('M110 82Q128 68 146 82',6);
-    mouth=line('M72 162Q104 184 134 148',6)+fang('M117 168L124 182L128 160Z');
-  }else{ // idle
-    eyes=eyeW(72)+eyeW(128)+pupil(77,114,6.5)+pupil(123,114,6.5);
-    brows=line('M54 98Q72 84 90 96',6)+line('M110 96Q128 82 146 94',6);
-    mouth=line('M76 160Q100 178 126 156',6)+fang('M112 166L118 180L123 160Z');
+  return {
+    resumen: EMOJIS[fase] + ' ' + NOMBRES[fase] + ' · Sol en ' + SIGNOS[indiceSigno],
+    respondeSi: function(){ return ((mezclar(s) >> 33n) & 1n) === 1n; }
+  };
+}
+
+/* ================= Frases y citas (igual que Frases en ContentView.swift) ================= */
+var D = window.AskTheDevil || {};
+var RESPALDO = ['Los pulpos tienen tres corazones y sangre azul.',
+                'Los wombats hacen caca en forma de cubos.',
+                'En Venus, un día dura más que un año.'];
+var DATOS = (D.frases && D.frases.length) ? D.frases : RESPALDO;
+var CITAS = D.citas || [];
+var PROBABILIDAD_DE_CITA = 0.3;
+
+function otraFrase(anterior){
+  var usarCita = CITAS.length > 0 && Math.random() < PROBABILIDAD_DE_CITA;
+  var origen = usarCita ? CITAS : DATOS;
+  var candidatas = origen.filter(function(x){ return x !== anterior; });
+  return candidatas.length ? candidatas[Math.floor(Math.random() * candidatas.length)] : anterior;
+}
+
+/* ================= Pantalla (igual que ContentView) ================= */
+var IMAGENES = { quieto:'img/diablito_quieto.png', pensando:'img/diablito_pensando.png',
+                 si:'img/diablito_si.png', no:'img/diablito_no.png' };
+var $ = function(id){ return document.getElementById(id); };
+var btn=$('diablo'), temblorEl=$('temblor'), imgEl=$('img'), textoEl=$('texto'),
+    cieloEl=$('cielo'), fraseEl=$('frase'), otraEl=$('otra');
+
+var fase = 'listo';        // listo | pensando | respondido | otraVez
+var humor = 'quieto';      // quieto | pensando | si | no
+var respuesta = null, cielo = '', frase = '', ronda = 0;
+var anim = null;
+
+function pintar(){
+  imgEl.src = IMAGENES[humor];
+  btn.style.transform = humor === 'pensando' ? 'scale(1.06)' : 'scale(1)';
+  textoEl.textContent = respuesta !== null ? respuesta
+    : (fase === 'pensando' ? 'Hmm...' : 'Piensa en lo que quieres preguntarte.\nY toca la pantalla.');
+  textoEl.style.fontSize = respuesta === null ? '24px' : '60px';
+  var mostrar = fase === 'respondido' || fase === 'otraVez';
+  cieloEl.textContent = cielo; fraseEl.textContent = frase;
+  cieloEl.classList.toggle('on', mostrar); fraseEl.classList.toggle('on', mostrar);
+  otraEl.classList.toggle('on', fase === 'otraVez');
+  btn.disabled = !(fase === 'listo' || fase === 'respondido');
+}
+
+function vibrar(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+function temblar(){                        // 0,8 s: 8 * sin(c * π * 6) píxeles en horizontal
+  if(!temblorEl.animate) return;
+  var kf = [];
+  for(var i = 0; i <= 48; i++){
+    kf.push({ transform: 'translateX(' + (8 * Math.sin((i / 48) * Math.PI * 6)).toFixed(2) + 'px)' });
   }
-  return '<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
-         horns+ears+head+goatee+eyes+brows+mouth+'</svg>';
-}
-function setDevil(s){
-  current=s;
-  devilEl.innerHTML = IMG[s] ? '<img src="img/diablo-'+s+'.png" alt="" draggable="false">' : draw(s);
+  if(anim) anim.cancel();
+  anim = temblorEl.animate(kf, { duration: 800, easing: 'linear' });
 }
 
-/* ---------- Constelaciones del día (Sol + Luna) ---------- */
-var SIGNS=[[1,20,'Acuario'],[2,19,'Piscis'],[3,21,'Aries'],[4,20,'Tauro'],[5,21,'Géminis'],[6,21,'Cáncer'],
-           [7,23,'Leo'],[8,23,'Virgo'],[9,23,'Libra'],[10,23,'Escorpio'],[11,22,'Sagitario'],[12,22,'Capricornio']];
-var MOONS=[['🌑','Luna nueva'],['🌒','Luna creciente'],['🌓','Cuarto creciente'],['🌔','Luna gibosa creciente'],
-           ['🌕','Luna llena'],['🌖','Luna gibosa menguante'],['🌗','Cuarto menguante'],['🌘','Luna menguante']];
-function skyInfo(d){
-  var m=d.getMonth()+1, day=d.getDate(), sign='Capricornio';
-  for(var i=0;i<SIGNS.length;i++){ if(m>SIGNS[i][0] || (m===SIGNS[i][0] && day>=SIGNS[i][1])) sign=SIGNS[i][2]; }
-  var SYN=29.530588853, ref=Date.UTC(2000,0,6,18,14);
-  var age=(((d.getTime()-ref)/86400000)%SYN+SYN)%SYN;
-  var idx=Math.floor(((age+SYN/16)%SYN)/(SYN/8)) % 8;
-  return {sign:sign, moon:MOONS[idx], age:age,
-          key:d.getFullYear()+'-'+m+'-'+day+'|'+sign+'|'+age.toFixed(1)};
-}
-function cyrb53(str){
-  var h1=0xdeadbeef, h2=0x41c6ce57;
-  for(var i=0;i<str.length;i++){ var ch=str.charCodeAt(i);
-    h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
-  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
-  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
-  return 4294967296*(2097151&h2)+(h1>>>0);
-}
-var taps=0;
-function decide(){
-  taps++;
-  var s=skyInfo(new Date()), r=new Uint32Array(1);
-  if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(r); else r[0]=Math.random()*4294967296;
-  return cyrb53(s.key+'|'+taps+'|'+r[0]+'|'+Date.now())%2===1;
-}
-function updateSky(){
-  var s=skyInfo(new Date());
-  skyEl.textContent='✦ Hoy: '+s.sign+' · '+s.moon[0]+' '+s.moon[1];
+function reiniciar(){
+  ronda++;                                 // invalida cualquier respuesta que estuviera por llegar
+  fase = 'listo'; humor = 'quieto'; respuesta = null; cielo = ''; frase = '';
+  if(anim){ anim.cancel(); anim = null; }
+  pintar();
 }
 
-/* ---------- Sonido ---------- */
-var ac=null, muted=false;
-try{ muted = localStorage.getItem('atd-muted')==='1'; }catch(e){}
-sndBtn.textContent = muted ? '🔇' : '🔊';
-sndBtn.addEventListener('click',function(e){
-  e.stopPropagation(); muted=!muted; sndBtn.textContent=muted?'🔇':'🔊';
-  try{ localStorage.setItem('atd-muted', muted?'1':'0'); }catch(err){}
-});
-function beep(notes,dur){
-  if(muted) return;
-  try{
-    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
-    if(ac.state==='suspended') ac.resume();
-    var t0=ac.currentTime;
-    notes.forEach(function(f,i){
-      var o=ac.createOscillator(), g=ac.createGain(), t=t0+i*dur;
-      o.type='triangle'; o.frequency.value=f;
-      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.02);
-      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+.05);
-    });
-  }catch(e){}
-}
-function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
-
-/* ---------- Flujo ---------- */
-var phase='curtain', busy=false, last=null;
-var QUIP_SI=['Obvio que sí.','Las estrellas están de acuerdo.','Hacelo. Yo no te vi.','Sí. Después no me eches la culpa.','Hasta a mí me sorprendió.'];
-var QUIP_NO=['Ni lo pienses.','Las estrellas dijeron que no.','No. Y no insistas.','Mala idea. Y yo sé de malas ideas.','Eso ni en el infierno.'];
-function pick(a){return a[Math.floor(Math.random()*a.length)];}
-function say(t){ msg.textContent=t; }
-
-function consult(second){
-  busy=true; phase='thinking';
-  ans.className=''; ans.textContent=''; hint.textContent='';
-  say(second ? 'Dejame consultarlo otra vez...' : 'Mmm... consultando a las estrellas...');
-  if(IMG.otra) setDevil('otra');
-  devilEl.classList.add('shake'); beep([180,150,120],.2); buzz([40,60,40]);
+function preguntar(){
+  var miRonda = ronda;
+  fase = 'pensando'; respuesta = null; humor = 'pensando';
+  vibrar(20); pintar(); temblar();
   setTimeout(function(){
-    devilEl.classList.remove('shake');
-    var r=decide();
-    setDevil(r?'si':'no');
-    ans.textContent=r?'SÍ':'NO';
-    ans.className=(r?'si':'no')+' on';
-    if(second && last===r) say('Otra vez lo mismo: el destino no cambia por pedirlo dos veces.');
-    else say(pick(r?QUIP_SI:QUIP_NO));
-    hint.textContent='Tocame de nuevo para seguir';
-    beep(r?[392,523,659]:[262,196,131],.16); buzz(r?[60]:[120]);
-    last=r; phase='answered'; busy=false;
-  },1300);
+    if(miRonda !== ronda) return;          // la página se fue a segundo plano mientras "pensaba"
+    var hoy = cieloAhora(Date.now());
+    var esSi = hoy.respondeSi();
+    humor = esSi ? 'si' : 'no';
+    respuesta = esSi ? 'SÍ' : 'NO';
+    cielo = 'Hoy el cielo dice:\n' + hoy.resumen;
+    frase = otraFrase(frase);
+    vibrar(esSi ? [30,40,30] : [70]);
+    fase = 'respondido';
+    pintar();
+  }, 900);
 }
-function resetToAsk(text){
-  ans.className=''; ans.textContent=''; hint.textContent='';
-  setDevil('idle'); say(text); phase='wait'; busy=false;
-}
-function openAsk(){ askEl.classList.add('on'); phase='asking'; }
-function closeAsk(){ askEl.classList.remove('on'); }
 
-function onTap(){
-  if(busy) return;
-  if(phase==='wait') consult(false);
-  else if(phase==='answered') openAsk();
+function tocarDiablo(){
+  if(fase === 'listo'){ preguntar(); }
+  else if(fase === 'respondido'){
+    vibrar(10);
+    humor = 'pensando';
+    fase = 'otraVez';
+    pintar();
+  }
 }
-devilEl.addEventListener('click',onTap);
-devilEl.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onTap(); }});
 
-$('b-otra').addEventListener('click',function(){
-  closeAsk(); resetToAsk('Dale, preguntame otra cosa... y tocame.');
+btn.addEventListener('click', tocarDiablo);
+$('b-otra').addEventListener('click', preguntar);
+$('b-nogusto').addEventListener('click', preguntar);
+// Al salir de la página (segundo plano) todo vuelve al inicio, como en la app.
+document.addEventListener('visibilitychange', function(){ if(document.hidden) reiniciar(); });
+window.addEventListener('pagehide', reiniciar);
+
+/* ================= Arranque ================= */
+pintar();
+var pendientes = Object.keys(IMAGENES).length, cargaOculta = false;
+function ocultarCarga(){
+  if(cargaOculta) return; cargaOculta = true;
+  var c = $('carga'); c.classList.add('fuera');
+  setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 500);
+}
+Object.keys(IMAGENES).forEach(function(k){
+  var im = new Image();
+  im.onload = im.onerror = function(){ if(--pendientes === 0) setTimeout(ocultarCarga, 400); };
+  im.src = IMAGENES[k];
 });
-$('b-nogusto').addEventListener('click',function(){
-  closeAsk(); busy=true; phase='thinking';
-  setDevil('otra'); ans.className=''; ans.textContent=''; hint.textContent='';
-  say('¿No te gustó? Qué exigente. Dejame ver...');
-  setTimeout(function(){ consult(true); },1100);
-});
-$('b-cerrar').addEventListener('click',function(){ closeAsk(); phase='answered'; });
-
-/* ---------- Arranque ---------- */
-setDevil('idle');
-updateSky();
-if(DONATION_URL){ var d=$('donate'); d.href=DONATION_URL; d.hidden=false; }
-setTimeout(function(){ app.classList.add('open'); },500);
-setTimeout(function(){
-  app.classList.add('show');
-  say('Preguntame lo que quieras... y tocame.');
-  phase='wait';
-},2000);
+setTimeout(ocultarCarga, 2000);            // por si alguna imagen tarda
 
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
 })();
 </script>
